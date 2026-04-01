@@ -9,7 +9,7 @@ A responsive, client-side web application designed to calculate personalized dai
 </p>
 
 ## Live Demo
-**[Link]**
+**https://macro-guide.netlify.app**
 
 ## Features
 * **Body Composition Analysis:** Estimates BMI, Body Fat %, and Lean Body Mass (LBM).
