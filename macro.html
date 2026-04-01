@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Macro Guide</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        :root { 
+            --primary: #2563eb; 
+            --secondary: #64748b;
+            --success: #059669;
+            --bg: #f8fafc; 
+            --card: #ffffff; 
+        }
+
+        * { box-sizing: border-box; }
+
+        body { 
+            font-family: -apple-system, system-ui, sans-serif; 
+            background: var(--bg); 
+            padding: 15px; 
+            color: #1e293b; 
+            margin: 0;
+        }
+
+        .container { 
+            max-width: 800px; 
+            margin: 20px auto; 
+            background: var(--card); 
+            padding: 20px; 
+            border-radius: 12px; 
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); 
+        }
+
+        h2 { 
+            border-bottom: 2px solid var(--primary); 
+            padding-bottom: 10px; 
+            font-size: 1.5rem;
+            text-align: center;
+        }
+
+        .grid { 
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 20px; 
+        }
+
+        .input-group { 
+            display: flex; 
+            flex-direction: column; 
+            flex: 1 1 100%; 
+        }
+
+        label { font-weight: bold; margin-bottom: 5px; font-size: 0.9em; }
+        
+        input, select { 
+            padding: 12px; 
+            border: 1px solid #cbd5e1; 
+            border-radius: 6px; 
+            font-size: 16px; 
+            width: 100%;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            width: 100%;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+
+        button { 
+            flex: 1 1 calc(50% - 10px);
+            min-width: 150px;
+            padding: 15px; 
+            background: var(--primary); 
+            color: white; 
+            border: none; 
+            border-radius: 6px; 
+            cursor: pointer; 
+            font-weight: bold; 
+            font-size: 1.1em; 
+            transition: opacity 0.2s; 
+        }
+
+        button:hover { opacity: 0.9; }
+
+        .btn-clear { background: var(--secondary); }
+        .btn-save { 
+            background: var(--success); 
+            width: 100%; 
+            flex: 1 1 100%; 
+            margin-top: 10px;
+            display: none; 
+        }
+
+        #results { 
+            margin-top: 30px; 
+            display: none; 
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+        }
+        
+        .result-card { 
+            border: 1px solid #e2e8f0; 
+            border-radius: 8px; 
+            padding: 15px; 
+            margin-bottom: 15px; 
+        }
+        
+        .result-item { 
+            display: flex; 
+            justify-content: space-between; 
+            padding: 10px 0; 
+            border-bottom: 1px dashed #e2e8f0; 
+            font-size: 0.95rem;
+        }
+
+        .result-item:last-child { border: none; }
+        .val { font-weight: bold; color: var(--primary); text-align: right; }
+
+        @media (min-width: 600px) {
+            .container { padding: 30px; }
+            .input-group { flex: 1 1 calc(50% - 15px); }
+            h2 { text-align: left; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Calculate Daily Macros</h2>
+    <div class="grid">
+        <div class="input-group">
+            <label>Age</label>
+            <input type="number" id="age">
+        </div>
+        <div class="input-group">
+            <label>Gender</label>
+            <select id="gender">
+                <option value="male">Male</option>
+                <option value="female">Female</option>
+            </select>
+        </div>
+        <div class="input-group">
+            <label>Weight (kg)</label>
+            <input type="number" id="weight">
+        </div>
+        <div class="input-group">
+            <label>Height (cm)</label>
+            <input type="number" id="height">
+        </div>
+        
+        <div class="input-group">
+            <label>Activity Factor</label>
+            <select id="activity">
+                <option value="1.2">Sedentary (Little/no exercise)</option>
+                <option value="1.375">Lightly Active (1-3 days/week)</option>
+                <option value="1.55">Moderately Active (3-5 days/week)</option>
+                <option value="1.725">Very Active (6-7 days/week)</option>
+                <option value="1.9">Extra Active (Physical job/2x day)</option>
+            </select>
+        </div>
+
+        <div class="input-group">
+            <label>Goal</label>
+            <select id="goalType">
+                <option value="cutting">Cutting (Lose Weight)</option>
+                <option value="bulking">Bulking (Gain Muscle)</option>
+            </select>
+        </div>
+        <div class="input-group">
+            <label>Adjustment (kcal)</label>
+            <input type="number" id="adjustment" value="300">
+        </div>
+        
+        <div class="button-group">
+            <button onclick="calculateMetrics()">Calculate My Metrics</button>
+            <button class="btn-clear" onclick="clearAll()">Clear All</button>
+            <button id="saveBtn" class="btn-save" onclick="saveAsImage()">Save Results as Image</button>
+        </div>
+    </div>
+
+    <div id="results">
+        <div class="result-card">
+            <h3>Body Composition</h3>
+            <div class="result-item"><span>BMI:</span> <span class="val" id="resBMI"></span></div>
+            <div class="result-item"><span>Body Fat %:</span> <span class="val" id="resBF"></span></div>
+            <div class="result-item"><span>Lean Body Mass:</span> <span class="val" id="resLBM"></span></div>
+        </div>
+        <div class="result-card">
+            <h3>Metabolic Targets</h3>
+            <div class="result-item"><span>BMR (Mifflin-St Jeor):</span> <span class="val" id="resBMR"></span></div>
+            <div class="result-item"><span>Maintenance Calories:</span> <span class="val" id="resNeeded"></span></div>
+            <div class="result-item"><span>Adjusted Goal Calories:</span> <span class="val" id="resAdjusted"></span></div>
+        </div>
+        <div class="result-card">
+            <h3>Daily Macronutrients</h3>
+            <div class="result-item"><span>Protein:</span> <span class="val" id="resProtein"></span></div>
+            <div class="result-item"><span>Fat:</span> <span class="val" id="resFat"></span></div>
+            <div class="result-item"><span>Carbohydrates:</span> <span class="val" id="resCarbs"></span></div>
+        </div>
+    </div>
+</div>
+
+<script>
+function calculateMetrics() {
+    const age = parseFloat(document.getElementById('age').value);
+    const weight = parseFloat(document.getElementById('weight').value);
+    const height = parseFloat(document.getElementById('height').value);
+    const gender = document.getElementById('gender').value;
+    const activity = parseFloat(document.getElementById('activity').value);
+    const goalType = document.getElementById('goalType').value;
+    const adjustmentVal = parseFloat(document.getElementById('adjustment').value);
+
+    // Validation - Only checks age, weight, and height as primary requirements
+    if (isNaN(age) || isNaN(weight) || isNaN(height) || isNaN(activity) || isNaN(adjustmentVal)) {
+        document.getElementById('results').style.display = 'none';
+        document.getElementById('saveBtn').style.display = 'none';
+        alert("Please fill out all fields with valid numbers to generate the guide.");
+        return; 
+    }
+
+    // Calculations
+    const heightM = height / 100;
+    const bmi = weight / (heightM * heightM);
+
+    // Body Fat % (BMI-based Deurenberg Formula)
+    let bodyFat;
+    if (gender === 'male') {
+        bodyFat = (1.2 * bmi) + (0.23 * age) - 16.2;
+    } else {
+        bodyFat = (1.2 * bmi) + (0.23 * age) - 5.4;
+    }
+
+    const lbm = weight * (1 - (bodyFat / 100));
+
+    // BMR (Mifflin-St Jeor)
+    let bmr;
+    if (gender === 'male') {
+        bmr = (10 * weight) + (6.25 * height) - (5 * age) + 5;
+    } else {
+        bmr = (10 * weight) + (6.25 * height) - (5 * age) - 161;
+    }
+
+    const neededCals = bmr * activity;
+    const adjustedCals = goalType === 'cutting' ? neededCals - adjustmentVal : neededCals + adjustmentVal;
+
+    // Macro Breakdown
+    const protGrams = Math.round(1.8 * lbm);
+    const protKcal = protGrams * 4;
+    const fatKcal = Math.round(0.25 * adjustedCals);
+    const fatGrams = Math.round(fatKcal / 9);
+    const carbKcal = Math.round(adjustedCals - (protKcal + fatKcal));
+    const carbGrams = Math.round(carbKcal / 4);
+
+    // Display Results
+    document.getElementById('resBMI').innerText = bmi.toFixed(1);
+    document.getElementById('resBF').innerText = bodyFat.toFixed(1) + "%";
+    document.getElementById('resLBM').innerText = lbm.toFixed(1) + " kg";
+    document.getElementById('resBMR').innerText = Math.round(bmr) + " kcal";
+    document.getElementById('resNeeded').innerText = Math.round(neededCals) + " kcal";
+    document.getElementById('resAdjusted').innerText = Math.round(adjustedCals) + " kcal";
+    
+    document.getElementById('resProtein').innerText = protGrams + "g (" + protKcal + " kcal)";
+    document.getElementById('resFat').innerText = fatGrams + "g (" + fatKcal + " kcal)";
+    document.getElementById('resCarbs').innerText = carbGrams + "g (" + carbKcal + " kcal)";
+
+    document.getElementById('results').style.display = 'block';
+    document.getElementById('saveBtn').style.display = 'block';
+}
+
+function saveAsImage() {
+    const element = document.getElementById('results');
+    html2canvas(element, { backgroundColor: "#ffffff", scale: 2 }).then(canvas => {
+        const link = document.createElement('a');
+        link.download = 'Macro-Guide-' + new Date().toISOString().slice(0,10) + '.png';
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+    });
+}
+
+function clearAll() {
+    // Reset inputs and defaults
+    document.querySelectorAll('input').forEach(i => i.value = '');
+    document.getElementById('adjustment').value = '300';
+    document.getElementById('gender').selectedIndex = 0;
+    document.getElementById('activity').selectedIndex = 0;
+    document.getElementById('goalType').selectedIndex = 0;
+    
+    // Hide UI elements
+    document.getElementById('results').style.display = 'none';
+    document.getElementById('saveBtn').style.display = 'none';
+}
+</script>
+
+</body>
+</html>
